@@ -401,6 +401,7 @@
   </main>
 
   <script>
+    const SYNC_URL = 'https://script.google.com/macros/s/AKfycbwKc9VPZb2bXomihMkf3phxpo-VCE-Djxe4HaqIF7br19zNCArxxk1WqQNY3B-Mefrt/exec';
     const STORAGE_KEY_COMPANIES = 'yp_ai_retreat_2027_pdf_companies_v1';
     const STORAGE_KEY_RATINGS = 'yp_ai_retreat_2027_pdf_ratings_v1';
 
@@ -633,8 +634,17 @@
 
       document.querySelectorAll('[data-del-rating]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.ratings = state.ratings.filter((x) => x.id !== btn.dataset.delRating);
+          const ratingId = btn.dataset.delRating;
+          state.ratings = state.ratings.filter((x) => x.id !== ratingId);
           safeStorageSet(STORAGE_KEY_RATINGS, state.ratings);
+          if (SYNC_URL) {
+            fetch(SYNC_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'delete', id: ratingId })
+            }).catch(() => {});
+          }
           showToast('Evaluation removed.');
           renderAll();
         });
@@ -825,7 +835,15 @@
         };
         state.ratings.unshift(entry);
         safeStorageSet(STORAGE_KEY_RATINGS, state.ratings);
-        showToast('Evaluation saved.');
+        if (SYNC_URL) {
+          fetch(SYNC_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'add', rating: entry })
+          }).catch(() => {});
+        }
+        showToast('Evaluation saved & synced.');
         renderAll();
       });
 
@@ -929,7 +947,7 @@
       }
     });
 
-    function initApp() {
+    async function initApp() {
       const loadedCompanies = safeStorageGet(STORAGE_KEY_COMPANIES, null);
       const loadedRatings = safeStorageGet(STORAGE_KEY_RATINGS, null);
       state.companies = Array.isArray(loadedCompanies) && loadedCompanies.length ? loadedCompanies : JSON.parse(JSON.stringify(DEFAULT_COMPANIES));
@@ -939,6 +957,18 @@
       renderRubricInputs();
       bindEvents();
       renderAll();
+
+      if (SYNC_URL) {
+        try {
+          const res = await fetch(SYNC_URL);
+          const data = await res.json();
+          if (Array.isArray(data.ratings)) {
+            state.ratings = data.ratings;
+            safeStorageSet(STORAGE_KEY_RATINGS, state.ratings);
+            renderAll();
+          }
+        } catch (_e) {}
+      }
     }
 
     if (document.readyState === 'loading') {
