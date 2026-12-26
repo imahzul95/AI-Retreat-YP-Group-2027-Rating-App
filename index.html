@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Retreat YP Group 2027 — System Pitch Rating App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            yp: {
+              navy: '#2A1052',
+              blue: '#5B21B6',
+              purple: '#7C3AED',
+              violet: '#A855F7',
+              gold: '#E9D5FF',
+              goldLight: '#F3E8FF',
+              slate: '#F6F4FB',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .print-break { page-break-inside: avoid; }
+      .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none !important; }
+      .border { border-color: #cbd5e1 !important; }
+    }
+    body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.09), transparent 38%);
+    }
+    input[type="range"].yp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7C3AED 0%, #DDD6FE 100%);
+      outline: none;
+    }
+    input[type="range"].yp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2A1052;
+      border: 3px solid #C084FC;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(91, 33, 182, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    input[type="range"].yp-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      box-shadow: 0 0 0 6px rgba(139, 92, 246, 0.18);
+    }
+    .glass-card { backdrop-filter: blur(8px); }
+  </style>
+</head>
+<body class="bg-yp-slate text-slate-900 min-h-screen antialiased selection:bg-purple-300/50">
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
+
+  <!-- Runtime Error Banner -->
+  <div id="previewErrorBanner" class="hidden fixed inset-x-4 top-4 z-50 max-w-3xl mx-auto rounded-2xl bg-rose-950 text-rose-50 border border-rose-400/50 p-4 shadow-2xl no-print">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-rose-200">Preview Runtime Notice</p>
+        <p id="previewErrorMessage" class="text-sm font-medium mt-1"></p>
+      </div>
+      <button id="btnDismissError" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-800 hover:bg-rose-700 text-white">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-yp-navy via-yp-blue to-yp-purple text-white border-b border-purple-300/20 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-purple-400/20 border border-purple-200/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-purple-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">AI Retreat YP Group 2027</h1>
+            <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-300/20 text-purple-100 border border-purple-200/35">
+              M World Hotel, PJ (TBC) • 12–15 Jan 2027
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-purple-100/90 mt-0.5">
+            System Pitch Evaluation &amp; Scoring Portal • Yayasan Pahang Group • <span class="text-purple-100 font-medium">www.yp.org.my</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition">Export CSV</button>
+        <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition">Backup JSON</button>
+        <button id="btnPrintPdf" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-purple-200 hover:bg-white text-yp-navy transition shadow-sm">Print / PDF</button>
+        <button id="btnResetDemo" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-300/30 transition">Reset Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-purple-200/70 shadow-sm">
+        <p class="text-xs font-medium text-purple-700/80 uppercase tracking-wide">Pitching Vendors</p>
+        <p id="kpiCompanies" class="text-2xl sm:text-3xl font-bold text-yp-navy mt-1">0</p>
+        <p class="text-xs text-slate-500 mt-1">M World Hotel, PJ (TBC)</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-purple-200/70 shadow-sm">
+        <p class="text-xs font-medium text-purple-700/80 uppercase tracking-wide">Submitted Ratings</p>
+        <p id="kpiRatings" class="text-2xl sm:text-3xl font-bold text-yp-purple mt-1">0</p>
+        <p id="kpiLockedCount" class="text-xs text-slate-500 mt-1">0 locked</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-purple-200/70 shadow-sm">
+        <p class="text-xs font-medium text-purple-700/80 uppercase tracking-wide">Current Leader</p>
+        <p id="kpiLeader" class="text-lg sm:text-xl font-bold text-yp-navy mt-1 truncate">-</p>
+        <p id="kpiLeaderScore" class="text-xs text-purple-700 font-semibold mt-1">No scores yet</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-purple-200/70 shadow-sm">
+        <p class="text-xs font-medium text-purple-700/80 uppercase tracking-wide">Program Scope</p>
+        <p class="text-lg sm:text-xl font-bold text-yp-navy mt-1">15 Subsidiaries</p>
+        <p class="text-xs text-slate-500 mt-1">125 pax • 4 AI sessions</p>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap gap-2 bg-white/90 glass-card p-1.5 rounded-2xl border border-purple-200/80 shadow-sm no-print" aria-label="Main Tabs">
+      <button data-tab="rate" type="button" class="tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-gradient-to-r from-yp-navy to-yp-purple text-white shadow-sm">1. Pitch Scoring</button>
+      <button data-tab="leaderboard" type="button" class="tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-xl text-sm font-semibold transition text-purple-900/75 hover:bg-purple-50">2. Live Leaderboard</button>
+      <button data-tab="compare" type="button" class="tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-xl text-sm font-semibold transition text-purple-900/75 hover:bg-purple-50">3. Side-by-Side (Up to 3)</button>
+      <button data-tab="companies" type="button" class="tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-xl text-sm font-semibold transition text-purple-900/75 hover:bg-purple-50">4. Vendor Queue</button>
+      <button data-tab="context" type="button" class="tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-xl text-sm font-semibold transition text-purple-900/75 hover:bg-purple-50">5. Event &amp; Subsidiaries</button>
+    </nav>
+
+    <!-- TAB 1: PITCH SCORING -->
+    <section id="tab-rate" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-2xl p-5 border border-purple-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base font-bold text-yp-navy">Select Pitching Vendor</h2>
+              <span id="companyCountBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-yp-blue">0</span>
+            </div>
+            <input id="vendorSearchInput" type="search" placeholder="Search vendor, speaker, or focus..."
+              class="w-full rounded-xl border border-purple-200 bg-purple-50/40 px-3 py-2 text-xs sm:text-sm mb-3 outline-none focus:border-yp-purple focus:ring-2 focus:ring-purple-500/20" />
+            <div id="companySelectorList" class="space-y-2.5 max-h-[560px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8">
+          <form id="ratingForm" class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-200/80 shadow-sm space-y-6">
+            <div id="selectedCompanyBanner" class="rounded-xl bg-gradient-to-r from-yp-navy via-yp-blue to-yp-purple text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-md">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-purple-100">
+                  <span id="bannerSlot" class="px-2 py-0.5 rounded bg-white/15 font-medium">--:--</span>
+                  <span id="bannerCategory" class="px-2 py-0.5 rounded bg-purple-300/25 text-white font-semibold">Category</span>
+                  <span id="bannerContact" class="text-purple-100/90"></span>
+                </div>
+                <h3 id="bannerCompany" class="text-lg sm:text-xl font-bold mt-1.5">Loading...</h3>
+                <p id="bannerSystem" class="text-sm text-purple-100 mt-0.5">System</p>
+              </div>
+              <div class="bg-white/15 rounded-xl px-4 py-3 text-center shrink-0 border border-white/20">
+                <div class="text-[11px] uppercase tracking-wider text-purple-100">Weighted Total</div>
+                <div id="liveWeightedScore" class="text-3xl font-extrabold text-purple-100 mt-0.5">0.0</div>
+                <div class="text-[11px] text-purple-200">out of 100</div>
+              </div>
+            </div>
+
+            <!-- Reviewer Metadata -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="reviewerName" class="block text-xs font-semibold text-purple-900 uppercase tracking-wide mb-1.5">Evaluator Name *</label>
+                <input id="reviewerName" type="text" required placeholder="e.g., Encik Ahmad (GM)"
+                  class="w-full rounded-xl border border-purple-200 px-3.5 py-2.5 text-sm focus:border-yp-purple focus:ring-2 focus:ring-purple-500/20 outline-none" />
+              </div>
+              <div>
+                <label for="reviewerRole" class="block text-xs font-semibold text-purple-900 uppercase tracking-wide mb-1.5">Committee Role</label>
+                <select id="reviewerRole" class="w-full rounded-xl border border-purple-200 px-3.5 py-2.5 text-sm bg-white focus:border-yp-purple focus:ring-2 focus:ring-purple-500/20 outline-none">
+                  <option value="Panel">Evaluation Panel</option>
+                  <option value="Management">Top Management / CEO</option>
+                  <option value="IT">IT &amp; Digital Architecture</option>
+                  <option value="Finance">Finance &amp; Procurement</option>
+                  <option value="Operations">Subsidiary Operations</option>
+                </select>
+              </div>
+              <div>
+                <label for="recommendationTag" class="block text-xs font-semibold text-purple-900 uppercase tracking-wide mb-1.5">Recommendation</label>
+                <select id="recommendationTag" class="w-full rounded-xl border border-purple-200 px-3.5 py-2.5 text-sm bg-white focus:border-yp-purple focus:ring-2 focus:ring-purple-500/20 outline-none">
+                  <option value="Shortlist">Shortlist for POC</option>
+                  <option value="Strong Yes">Strong Yes (Priority)</option>
+                  <option value="Hold">Hold / Clarify Pricing</option>
+                  <option value="Not Suitable">Not Suitable</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Weighted Scoring Rubric -->
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-2.5">
+                <h3 class="text-base font-bold text-yp-navy">Weighted Scoring Rubric (1–5 Scale, Total 100%)</h3>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] text-purple-700 font-medium mr-1">Quick Presets:</span>
+                  <button type="button" data-preset="3" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-50 hover:bg-purple-100 text-yp-blue border border-purple-200 transition">Baseline (3)</button>
+                  <button type="button" data-preset="4" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-50 hover:bg-purple-100 text-yp-blue border border-purple-200 transition">Strong (4)</button>
+                  <button type="button" data-preset="5" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-50 hover:bg-purple-100 text-yp-blue border border-purple-200 transition">Exemplary (5)</button>
+                </div>
+              </div>
+              <div id="rubricContainer" class="space-y-4"></div>
+            </div>
+
+            <!-- Notes -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="notesStrengths" class="block text-xs font-semibold text-purple-900 uppercase tracking-wide mb-1.5">Key Strengths &amp; Highlights</label>
+                <textarea id="notesStrengths" rows="3" placeholder="SYSPIN integration, AI agents, governance, ROI..."
+                  class="w-full rounded-xl border border-purple-200 px-3.5 py-2.5 text-sm focus:border-yp-purple focus:ring-2 focus:ring-purple-500/20 outline-none"></textarea>
+              </div>
+              <div>
+                <label for="notesConcerns" class="block text-xs font-semibold text-purple-900 uppercase tracking-wide mb-1.5">Risks, Gaps &amp; Follow-up Questions</label>
+                <textarea id="notesConcerns" rows="3" placeholder="Unverified profile items, licensing TCO, PDPA/data residency..."
+                  class="w-full rounded-xl border border-purple-200 px-3.5 py-2.5 text-sm focus:border-yp-purple focus:ring-2 focus:ring-purple-500/20 outline-none"></textarea>
+              </div>
+            </div>
+
+            <!-- Submit Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-purple-100">
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer select-none">
+                <input id="lockSubmission" type="checkbox" class="rounded border-purple-300 text-yp-purple focus:ring-yp-purple w-4 h-4" />
+                <span>Lock final submission (unlock to revise)</span>
+              </label>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button id="btnClearForm" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-purple-200 text-purple-900 hover:bg-purple-50 transition">Clear</button>
+                <button id="btnSubmitRating" type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-yp-navy to-yp-purple hover:opacity-95 text-white shadow-sm transition">Save Evaluation</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE LEADERBOARD -->
+    <section id="tab-leaderboard" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-200/80 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-yp-navy">Live Vendor Leaderboard</h2>
+            <p class="text-sm text-slate-500">Ranked by weighted average score (0–100). Variance flags disagreements &ge; 1.5 pts on the 1–5 scale.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="roleFilter" class="text-xs font-semibold text-purple-900">Role Filter:</label>
+            <select id="roleFilter" class="rounded-xl border border-purple-200 px-3 py-2 text-sm bg-white">
+              <option value="ALL">All Evaluators</option>
+              <option value="Panel">Evaluation Panel</option>
+              <option value="Management">Top Management / CEO</option>
+              <option value="IT">IT &amp; Digital Architecture</option>
+              <option value="Finance">Finance &amp; Procurement</option>
+              <option value="Operations">Subsidiary Operations</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-purple-200 text-[11px] font-bold uppercase tracking-wider text-purple-900/70 bg-purple-50/70">
+                <th class="py-3 px-3 rounded-tl-xl">Rank</th>
+                <th class="py-3 px-3">Vendor &amp; Speaker</th>
+                <th class="py-3 px-3">Weighted Score</th>
+                <th class="py-3 px-3">Votes</th>
+                <th class="py-3 px-3">Variance</th>
+                <th class="py-3 px-3">Top Recommendation</th>
+                <th class="py-3 px-3 rounded-tr-xl text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody" class="divide-y divide-purple-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-200/80 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-yp-navy">Submitted Evaluator Logs</h3>
+          <span id="logsCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-100 text-yp-blue">0 entries</span>
+        </div>
+        <div id="ratingsLogList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SIDE-BY-SIDE COMPARISON -->
+    <section id="tab-compare" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-200/80 shadow-sm space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-purple-100 pb-5">
+          <div>
+            <h2 class="text-lg font-bold text-yp-navy">Side-by-Side Comparison Matrix</h2>
+            <p class="text-sm text-slate-500">Compare up to 3 shortlisted vendors with a criteria profile chart and TCO/contact notes.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
+            <div>
+              <label for="compare1" class="block text-xs font-semibold text-purple-900 mb-1">Vendor 1</label>
+              <select id="compare1" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label for="compare2" class="block text-xs font-semibold text-purple-900 mb-1">Vendor 2</label>
+              <select id="compare2" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label for="compare3" class="block text-xs font-semibold text-purple-900 mb-1">Vendor 3</label>
+              <select id="compare3" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm bg-white"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="comparisonChartWrap" class="rounded-2xl bg-purple-50/60 border border-purple-200/70 p-4 sm:p-5"></div>
+        <div id="comparisonGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VENDOR QUEUE -->
+    <section id="tab-companies" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5">
+          <form id="companyForm" class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-200/80 shadow-sm space-y-4">
+            <h2 id="companyFormTitle" class="text-base font-bold text-yp-navy">Add Pitching Vendor</h2>
+            <input type="hidden" id="editCompanyId" />
+            <div>
+              <label for="compName" class="block text-xs font-semibold text-purple-900 uppercase mb-1">Company Name *</label>
+              <input id="compName" type="text" required placeholder="e.g., Daythree Digital Berhad"
+                class="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="compSystem" class="block text-xs font-semibold text-purple-900 uppercase mb-1">Proposed System / Topic *</label>
+              <input id="compSystem" type="text" required placeholder="e.g., DAISY, SAIGE, FAITH & CAIRA"
+                class="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="compSlot" class="block text-xs font-semibold text-purple-900 uppercase mb-1">Time Slot</label>
+                <input id="compSlot" type="text" placeholder="10:00 AM"
+                  class="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="compCategory" class="block text-xs font-semibold text-purple-900 uppercase mb-1">YP Focus</label>
+                <input id="compCategory" type="text" placeholder="Operations & HR"
+                  class="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="compContact" class="block text-xs font-semibold text-purple-900 uppercase mb-1">Speaker / Profile Note</label>
+              <input id="compContact" type="text" placeholder="Speaker name, HQ, certifications"
+                class="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm" />
+            </div>
+            <div class="flex items-center gap-2 pt-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-yp-navy to-yp-purple text-white hover:opacity-95 transition">Save Vendor</button>
+              <button id="btnCancelCompanyEdit" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-purple-200 text-purple-900 hover:bg-purple-50 transition">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-200/80 shadow-sm space-y-4">
+            <h2 class="text-base font-bold text-yp-navy">Scheduled Vendors</h2>
+            <div id="companyManageList" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: EVENT & SUBSIDIARIES -->
+    <section id="tab-context" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-200/80 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-yp-navy">Tentative Agenda (12–15 Jan 2027)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+          <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-100"><strong>12 Jan (Tue, 3:00 PM):</strong> Check-in Hotel (M World Hotel, PJ — TBC)</div>
+          <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-100"><strong>13 Jan (Wed):</strong> 9:00 AM CEO Opening • 10:00 AM Daythree • 11:45 AM VISTRA • 2:15 PM ORTECH • 4:00 PM MULTIMAX • 6:30 PM Buffet Dinner</div>
+          <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-100"><strong>14 Jan (Thu):</strong> 9:00 AM UCYP AI Awareness • 10:00 AM User Forum • 2:00 PM CEOs 5-Min AI Aspiration • 4:00 PM AI Champions Appointment</div>
+          <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-100"><strong>15 Jan (Fri, 12:00 PM):</strong> Check-out Hotel</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-200/80 shadow-sm space-y-3">
+        <h2 class="text-base font-bold text-yp-navy">YP Group Subsidiaries (15 Entities)</h2>
+        <div id="subsidiariesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-sm"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY_COMPANIES = 'yp_ai_retreat_2027_pdf_companies_v1';
+    const STORAGE_KEY_RATINGS = 'yp_ai_retreat_2027_pdf_ratings_v1';
+
+    const RUBRIC_CRITERIA = [
+      { id: 'fit', label: 'YP Operational & Subsidiary Fit', weight: 0.25, weightLabel: '25%', desc: 'Alignment with YP Group operations, HR, finance, education, and loan collection (e.g., SYSPIN).' },
+      { id: 'aiCapability', label: 'AI Capability & Automation Depth', weight: 0.25, weightLabel: '25%', desc: 'Practicality of AI agents, analytics, reporting automation, and workflow orchestration.' },
+      { id: 'security', label: 'Security, Compliance & Governance', weight: 0.20, weightLabel: '20%', desc: 'ISO/SOC2 posture, PDPA compliance, auditability, and data residency.' },
+      { id: 'integration', label: 'Integration & Implementation Readiness', weight: 0.15, weightLabel: '15%', desc: 'Ease of connecting with ERP/SYSPIN, WhatsApp/email channels, and change management.' },
+      { id: 'value', label: 'Commercial Value & Track Record', weight: 0.15, weightLabel: '15%', desc: 'Transparent TCO, Malaysian public/corporate track record, and SLA support.' }
+    ];
+
+    const YP_SUBSIDIARIES = [
+      'YP Agrotech Sdn Bhd', 'YP Energy Sdn Bhd', 'YPFM Sdn Bhd', 'IASC Holdings Sdn Bhd',
+      'SRTNP Sdn Bhd', 'Maahad Gemilang Sdn Bhd', 'YPPH Growers Sdn Bhd', 'YPPH Palm Oil Mills Sdn Bhd',
+      'YP Mining Sdn Bhd', 'YP Hevea Sdn Bhd', 'YP Land Sdn Bhd', 'YP Advanced Skills Sdn Bhd',
+      'Tahfiz Pahang Sdn Bhd', 'KYP Education Sdn Bhd', 'YP Plantation Holdings Sdn Bhd'
+    ];
+
+    const DEFAULT_COMPANIES = [
+      { id: 'daythree', name: 'Daythree Digital Berhad', system: 'DAISY, SAIGE, FAITH & CAIRA (AI-Powered BPS & CX)', slot: '10:00 AM', category: 'Operations & HR', contact: 'Chiew Sin Kwang (CEO) • Shah Alam • Bursa ACE • ISO 9001/27001, PCI-DSS, SOC 2' },
+      { id: 'vistra', name: 'Vistra Malaysia', system: 'Finance Automation, Payroll Outsourcing & Cybersecurity Culture', slot: '11:45 AM', category: 'HR & Finance', contact: 'Celine See (Country Head) • 30+ yrs MY • 9 locations' },
+      { id: 'ortech', name: 'OR Technologies Sdn Bhd (ORTECH)', system: 'Data Lakehouse, Alteryx Workflows & Tableau Reporting', slot: '2:15 PM', category: 'Operations & Analytics', contact: 'Farah Daud (Snr BDM) • KL • Est. 2006 • AWS, Snowflake' },
+      { id: 'multimax', name: 'Multimax (MULSAS)', system: 'AI Loan Repayment CRM (SYSPIN) & Enterprise AI Agents', slot: '4:00 PM', category: 'Operations & Debt Collection', contact: 'Veytri Yogan (Director) • KL • Profile unverified in PDF' }
+    ];
+
+    const state = {
+      companies: [],
+      ratings: [],
+      selectedCompanyId: '',
+      activeTab: 'rate',
+      roleFilter: 'ALL'
+    };
+
+    function safeStorageGet(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_e) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } catch (_e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const tone = type === 'error' ? 'bg-rose-900 text-rose-50 border-rose-400/40' : 'bg-yp-navy text-white border-purple-300/30';
+      el.className = `pointer-events-auto rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${tone}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function computeWeightedScore(scores) {
+      return RUBRIC_CRITERIA.reduce((sum, c) => sum + (Number(scores[c.id] || 0) * c.weight * 20), 0);
+    }
+
+    function getFormScores() {
+      const scores = {};
+      RUBRIC_CRITERIA.forEach((c) => {
+        const input = document.getElementById(`score_${c.id}`);
+        scores[c.id] = Number(input ? input.value : 3);
+      });
+      return scores;
+    }
+
+    function setCriterionScore(id, value) {
+      const clamped = Math.min(5, Math.max(1, Number(value) || 3));
+      const input = document.getElementById(`score_${id}`);
+      const label = document.getElementById(`scoreVal_${id}`);
+      if (input) input.value = clamped;
+      if (label) label.textContent = `${clamped}.0 / 5`;
+      updateLiveWeightedScore();
+    }
+
+    function updateLiveWeightedScore() {
+      const total = computeWeightedScore(getFormScores());
+      const el = document.getElementById('liveWeightedScore');
+      if (el) el.textContent = total.toFixed(1);
+    }
+
+    function renderRubricInputs() {
+      const container = document.getElementById('rubricContainer');
+      container.innerHTML = RUBRIC_CRITERIA.map((c) => `
+        <div class="rounded-xl border border-purple-200/70 bg-purple-50/35 p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-sm font-bold text-yp-navy">${escapeHtml(c.label)}</span>
+              <span class="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-yp-blue">${c.weightLabel}</span>
+            </div>
+            <span id="scoreVal_${c.id}" class="text-sm font-extrabold text-yp-purple">3.0 / 5</span>
+          </div>
+          <p class="text-xs text-slate-600">${escapeHtml(c.desc)}</p>
+          <input id="score_${c.id}" type="range" min="1" max="5" step="0.5" value="3" class="w-full yp-slider" />
+        </div>
+      `).join('');
+
+      RUBRIC_CRITERIA.forEach((c) => {
+        document.getElementById(`score_${c.id}`)?.addEventListener('input', (e) => {
+          setCriterionScore(c.id, e.target.value);
+        });
+      });
+      updateLiveWeightedScore();
+    }
+
+    function getCompanyAggregates(roleFilter = 'ALL') {
+      return state.companies.map((company) => {
+        const entries = state.ratings.filter((r) => r.companyId === company.id && (roleFilter === 'ALL' || r.role === roleFilter));
+        const count = entries.length;
+        const avgWeighted = count ? entries.reduce((s, r) => s + computeWeightedScore(r.scores), 0) / count : 0;
+        const criteriaAvg = {};
+        let maxVariance = 0;
+        RUBRIC_CRITERIA.forEach((c) => {
+          const vals = entries.map((r) => Number(r.scores[c.id] || 0));
+          criteriaAvg[c.id] = count ? vals.reduce((a, b) => a + b, 0) / count : 0;
+          if (vals.length > 1) {
+            maxVariance = Math.max(maxVariance, Math.max(...vals) - Math.min(...vals));
+          }
+        });
+        const recCounts = {};
+        entries.forEach((r) => { recCounts[r.recommendation] = (recCounts[r.recommendation] || 0) + 1; });
+        const topRec = Object.entries(recCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+        return { company, count, avgWeighted, criteriaAvg, maxVariance, topRec };
+      }).sort((a, b) => b.avgWeighted - a.avgWeighted || b.count - a.count);
+    }
+
+    function renderCompanySelector() {
+      const q = (document.getElementById('vendorSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = state.companies.filter((c) =>
+        !q || [c.name, c.system, c.category, c.contact, c.slot].some((v) => String(v || '').toLowerCase().includes(q))
+      );
+      document.getElementById('companyCountBadge').textContent = `${filtered.length}/${state.companies.length}`;
+
+      const aggs = new Map(getCompanyAggregates('ALL').map((a) => [a.company.id, a]));
+      const list = document.getElementById('companySelectorList');
+      list.innerHTML = filtered.map((c) => {
+        const active = c.id === state.selectedCompanyId;
+        const agg = aggs.get(c.id);
+        return `
+          <button type="button" data-select-comp="${escapeHtml(c.id)}"
+            class="w-full text-left rounded-xl p-3.5 border transition ${active ? 'bg-purple-50 border-yp-purple ring-2 ring-purple-500/20' : 'bg-white border-purple-100 hover:border-purple-300'}">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-purple-700">
+              <span>${escapeHtml(c.slot)} • ${escapeHtml(c.category)}</span>
+              <span>${agg?.count ? `${agg.avgWeighted.toFixed(1)} pts` : 'No votes'}</span>
+            </div>
+            <div class="text-sm font-bold text-yp-navy mt-1">${escapeHtml(c.name)}</div>
+            <div class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(c.system)}</div>
+          </button>
+        `;
+      }).join('') || `<p class="text-xs text-slate-500 text-center py-6">No matching vendors.</p>`;
+
+      list.querySelectorAll('[data-select-comp]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedCompanyId = btn.dataset.selectComp;
+          renderAll();
+        });
+      });
+
+      const current = state.companies.find((c) => c.id === state.selectedCompanyId) || state.companies[0];
+      if (current) {
+        state.selectedCompanyId = current.id;
+        document.getElementById('bannerSlot').textContent = current.slot;
+        document.getElementById('bannerCategory').textContent = current.category;
+        document.getElementById('bannerContact').textContent = current.contact || '';
+        document.getElementById('bannerCompany').textContent = current.name;
+        document.getElementById('bannerSystem').textContent = current.system;
+      }
+    }
+
+    function renderLeaderboard() {
+      const aggs = getCompanyAggregates(state.roleFilter);
+      document.getElementById('leaderboardBody').innerHTML = aggs.map((a, idx) => `
+        <tr class="hover:bg-purple-50/40">
+          <td class="py-3 px-3 font-bold text-yp-navy">#${idx + 1}</td>
+          <td class="py-3 px-3">
+            <div class="font-bold text-yp-navy">${escapeHtml(a.company.name)}</div>
+            <div class="text-xs text-slate-500">${escapeHtml(a.company.system)}</div>
+          </td>
+          <td class="py-3 px-3 font-extrabold text-yp-purple">${a.count ? a.avgWeighted.toFixed(1) : '0.0'}</td>
+          <td class="py-3 px-3">${a.count}</td>
+          <td class="py-3 px-3">
+            ${a.maxVariance >= 1.5
+              ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">Δ ${a.maxVariance.toFixed(1)}</span>`
+              : `<span class="text-xs text-slate-400">Aligned</span>`}
+          </td>
+          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-yp-blue">${escapeHtml(a.topRec)}</span></td>
+          <td class="py-3 px-3 text-right">
+            <button type="button" data-jump-rate="${escapeHtml(a.company.id)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 hover:bg-purple-100 text-yp-navy border border-purple-200">Score</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-jump-rate]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedCompanyId = btn.dataset.jumpRate;
+          switchTab('rate');
+          renderAll();
+        });
+      });
+
+      const logs = state.ratings.filter((r) => state.roleFilter === 'ALL' || r.role === state.roleFilter);
+      document.getElementById('logsCountBadge').textContent = `${logs.length} entries`;
+      const compMap = new Map(state.companies.map((c) => [c.id, c.name]));
+      document.getElementById('ratingsLogList').innerHTML = logs.map((r) => `
+        <div class="rounded-xl border border-purple-200/70 p-4 bg-purple-50/30 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-yp-navy">${escapeHtml(compMap.get(r.companyId) || r.companyId)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(r.reviewer)} • ${escapeHtml(r.role)} • ${escapeHtml(r.recommendation)}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-lg font-extrabold text-yp-purple">${computeWeightedScore(r.scores).toFixed(1)}</div>
+              <button type="button" data-del-rating="${escapeHtml(r.id)}" class="text-xs text-rose-600 hover:underline">Delete</button>
+            </div>
+          </div>
+          ${r.strengths ? `<p class="text-xs text-slate-700"><strong>Strengths:</strong> ${escapeHtml(r.strengths)}</p>` : ''}
+          ${r.concerns ? `<p class="text-xs text-slate-600"><strong>Risks:</strong> ${escapeHtml(r.concerns)}</p>` : ''}
+        </div>
+      `).join('') || `<p class="text-sm text-slate-500 col-span-2">No evaluations submitted yet.</p>`;
+
+      document.querySelectorAll('[data-del-rating]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.ratings = state.ratings.filter((x) => x.id !== btn.dataset.delRating);
+          safeStorageSet(STORAGE_KEY_RATINGS, state.ratings);
+          showToast('Evaluation removed.');
+          renderAll();
+        });
+      });
+    }
+
+    function renderComparison() {
+      const sels = [document.getElementById('compare1'), document.getElementById('compare2'), document.getElementById('compare3')];
+      const optionsHtml = state.companies.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      sels.forEach((sel, idx) => {
+        const prev = sel.value || state.companies[idx]?.id || '';
+        sel.innerHTML = optionsHtml;
+        if (prev) sel.value = prev;
+      });
+
+      const map = new Map(getCompanyAggregates('ALL').map((r) => [r.company.id, r]));
+      const chosen = sels.map((s) => s.value).filter(Boolean);
+      const palette = ['#2A1052', '#7C3AED', '#C084FC'];
+
+      const chartWrap = document.getElementById('comparisonChartWrap');
+      const barsHtml = RUBRIC_CRITERIA.map((crit) => {
+        const vendorBars = chosen.map((id, idx) => {
+          const agg = map.get(id);
+          const avg = agg && agg.count ? agg.criteriaAvg[crit.id] : 0;
+          const pct = Math.min(100, Math.max(0, (avg / 5) * 100));
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-600">
+                <span class="truncate pr-2">${escapeHtml(agg?.company.name || '')}</span>
+                <span class="font-bold text-yp-navy">${avg.toFixed(2)}/5</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-white border border-purple-100 overflow-hidden">
+                <div class="h-full rounded-full" style="width:${pct}%;background:${palette[idx]}"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="rounded-xl bg-white p-3.5 border border-purple-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-yp-navy">${escapeHtml(crit.label)}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-yp-blue">${crit.weightLabel}</span>
+            </div>
+            <div class="space-y-2">${vendorBars}</div>
+          </div>
+        `;
+      }).join('');
+      chartWrap.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">${barsHtml}</div>`;
+
+      document.getElementById('comparisonGrid').innerHTML = chosen.map((id, i) => {
+        const agg = map.get(id);
+        if (!agg) return '';
+        return `
+          <div class="rounded-2xl border border-purple-200/80 p-5 bg-purple-50/40 space-y-3">
+            <div class="flex items-start justify-between gap-2 border-b border-purple-200/70 pb-3">
+              <div>
+                <span class="text-xs font-bold text-white px-2 py-0.5 rounded" style="background:${palette[i]}">Vendor ${i + 1}</span>
+                <h3 class="text-base font-bold text-yp-navy mt-1.5">${escapeHtml(agg.company.name)}</h3>
+                <p class="text-xs text-slate-500">${escapeHtml(agg.company.system)}</p>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl font-extrabold text-yp-purple">${agg.count ? agg.avgWeighted.toFixed(1) : '0.0'}</div>
+                <div class="text-[11px] text-slate-500">${agg.count} votes</div>
+              </div>
+            </div>
+            <div class="text-xs text-slate-600 bg-white rounded-xl p-3 border border-purple-200/70">
+              <strong>Profile / Contact:</strong> ${escapeHtml(agg.company.contact || 'N/A')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCompanyQueue() {
+      document.getElementById('companyManageList').innerHTML = state.companies.map((c) => `
+        <div class="rounded-xl border border-purple-200/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold text-purple-700">${escapeHtml(c.slot)} • ${escapeHtml(c.category)}</div>
+            <div class="text-sm font-bold text-yp-navy">${escapeHtml(c.name)}</div>
+            <div class="text-xs text-slate-500">${escapeHtml(c.system)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-edit-comp="${escapeHtml(c.id)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-purple-200 text-yp-navy hover:bg-purple-50">Edit</button>
+            <button type="button" data-del-comp="${escapeHtml(c.id)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 text-rose-700 hover:bg-rose-50">Remove</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('[data-edit-comp]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const c = state.companies.find((x) => x.id === btn.dataset.editComp);
+          if (!c) return;
+          document.getElementById('editCompanyId').value = c.id;
+          document.getElementById('compName').value = c.name;
+          document.getElementById('compSystem').value = c.system;
+          document.getElementById('compSlot').value = c.slot;
+          document.getElementById('compCategory').value = c.category;
+          document.getElementById('compContact').value = c.contact || '';
+          document.getElementById('companyFormTitle').textContent = 'Edit Pitching Vendor';
+        });
+      });
+
+      document.querySelectorAll('[data-del-comp]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.companies = state.companies.filter((x) => x.id !== btn.dataset.delComp);
+          if (state.selectedCompanyId === btn.dataset.delComp) state.selectedCompanyId = state.companies[0]?.id || '';
+          safeStorageSet(STORAGE_KEY_COMPANIES, state.companies);
+          showToast('Vendor removed.');
+          renderAll();
+        });
+      });
+    }
+
+    function renderContext() {
+      document.getElementById('subsidiariesGrid').innerHTML = YP_SUBSIDIARIES.map((name, i) => `
+        <div class="rounded-xl border border-purple-100 bg-purple-50/40 px-3.5 py-2.5 font-medium text-yp-navy">
+          <span class="text-xs font-bold text-purple-600 mr-1.5">${i + 1}.</span>${escapeHtml(name)}
+        </div>
+      `).join('');
+    }
+
+    function renderKpis() {
+      const aggs = getCompanyAggregates('ALL');
+      const leader = aggs.find((a) => a.count > 0);
+      document.getElementById('kpiCompanies').textContent = String(state.companies.length);
+      document.getElementById('kpiRatings').textContent = String(state.ratings.length);
+      document.getElementById('kpiLockedCount').textContent = `${state.ratings.filter((r) => r.locked).length} locked`;
+      document.getElementById('kpiLeader').textContent = leader ? leader.company.name : '-';
+      document.getElementById('kpiLeaderScore').textContent = leader ? `${leader.avgWeighted.toFixed(1)} / 100 (${leader.count} votes)` : 'No scores yet';
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderCompanySelector();
+      renderLeaderboard();
+      renderComparison();
+      renderCompanyQueue();
+      renderContext();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? 'tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-gradient-to-r from-yp-navy to-yp-purple text-white shadow-sm'
+          : 'tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-xl text-sm font-semibold transition text-purple-900/75 hover:bg-purple-50';
+      });
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
+      });
+    }
+
+    function bindEvents() {
+      document.getElementById('btnDismissError')?.addEventListener('click', () => {
+        document.getElementById('previewErrorBanner')?.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('vendorSearchInput')?.addEventListener('input', renderCompanySelector);
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.preset) || 4;
+          RUBRIC_CRITERIA.forEach((c) => setCriterionScore(c.id, val));
+          showToast(`Applied ${val}/5 preset across all criteria.`);
+        });
+      });
+
+      document.getElementById('ratingForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const reviewer = document.getElementById('reviewerName').value.trim();
+        if (!reviewer || !state.selectedCompanyId) return;
+        const entry = {
+          id: `r_${Date.now()}`,
+          companyId: state.selectedCompanyId,
+          reviewer,
+          role: document.getElementById('reviewerRole').value,
+          recommendation: document.getElementById('recommendationTag').value,
+          scores: getFormScores(),
+          strengths: document.getElementById('notesStrengths').value.trim(),
+          concerns: document.getElementById('notesConcerns').value.trim(),
+          locked: document.getElementById('lockSubmission').checked,
+          createdAt: new Date().toISOString()
+        };
+        state.ratings.unshift(entry);
+        safeStorageSet(STORAGE_KEY_RATINGS, state.ratings);
+        showToast('Evaluation saved.');
+        renderAll();
+      });
+
+      document.getElementById('btnClearForm')?.addEventListener('click', () => {
+        document.getElementById('ratingForm').reset();
+        RUBRIC_CRITERIA.forEach((c) => setCriterionScore(c.id, 3));
+      });
+
+      document.getElementById('roleFilter')?.addEventListener('change', (e) => {
+        state.roleFilter = e.target.value;
+        renderLeaderboard();
+      });
+
+      ['compare1', 'compare2', 'compare3'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', renderComparison);
+      });
+
+      document.getElementById('companyForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editCompanyId').value;
+        const payload = {
+          id: editId || `v_${Date.now()}`,
+          name: document.getElementById('compName').value.trim(),
+          system: document.getElementById('compSystem').value.trim(),
+          slot: document.getElementById('compSlot').value.trim() || 'TBA',
+          category: document.getElementById('compCategory').value.trim() || 'AI System',
+          contact: document.getElementById('compContact').value.trim()
+        };
+        if (editId) {
+          state.companies = state.companies.map((c) => (c.id === editId ? payload : c));
+        } else {
+          state.companies.push(payload);
+        }
+        safeStorageSet(STORAGE_KEY_COMPANIES, state.companies);
+        document.getElementById('companyForm').reset();
+        document.getElementById('editCompanyId').value = '';
+        document.getElementById('companyFormTitle').textContent = 'Add Pitching Vendor';
+        showToast('Vendor saved.');
+        renderAll();
+      });
+
+      document.getElementById('btnCancelCompanyEdit')?.addEventListener('click', () => {
+        document.getElementById('companyForm').reset();
+        document.getElementById('editCompanyId').value = '';
+        document.getElementById('companyFormTitle').textContent = 'Add Pitching Vendor';
+      });
+
+      document.getElementById('btnPrintPdf')?.addEventListener('click', () => window.print());
+
+      document.getElementById('btnExportJson')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ companies: state.companies, ratings: state.ratings }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'yp-ai-retreat-2027-ratings.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('btnExportCsv')?.addEventListener('click', () => {
+        const compMap = new Map(state.companies.map((c) => [c.id, c.name]));
+        const rows = [['Vendor', 'Evaluator', 'Role', 'Recommendation', 'WeightedScore', 'Strengths', 'Concerns']];
+        state.ratings.forEach((r) => {
+          rows.push([
+            compMap.get(r.companyId) || r.companyId,
+            r.reviewer,
+            r.role,
+            r.recommendation,
+            computeWeightedScore(r.scores).toFixed(1),
+            r.strengths || '',
+            r.concerns || ''
+          ]);
+        });
+        const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'yp-ai-retreat-2027-ratings.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('btnResetDemo')?.addEventListener('click', () => {
+        state.companies = JSON.parse(JSON.stringify(DEFAULT_COMPANIES));
+        state.ratings = [];
+        state.selectedCompanyId = state.companies[0]?.id || '';
+        safeStorageSet(STORAGE_KEY_COMPANIES, state.companies);
+        safeStorageSet(STORAGE_KEY_RATINGS, state.ratings);
+        showToast('Demo data reset to PDF defaults.');
+        renderAll();
+      });
+    }
+
+    window.addEventListener('error', (event) => {
+      const banner = document.getElementById('previewErrorBanner');
+      const msg = document.getElementById('previewErrorMessage');
+      if (banner && msg) {
+        msg.textContent = event.message || 'An unexpected preview error occurred.';
+        banner.classList.remove('hidden');
+      }
+    });
+
+    function initApp() {
+      const loadedCompanies = safeStorageGet(STORAGE_KEY_COMPANIES, null);
+      const loadedRatings = safeStorageGet(STORAGE_KEY_RATINGS, null);
+      state.companies = Array.isArray(loadedCompanies) && loadedCompanies.length ? loadedCompanies : JSON.parse(JSON.stringify(DEFAULT_COMPANIES));
+      state.ratings = Array.isArray(loadedRatings) ? loadedRatings : [];
+      state.selectedCompanyId = state.companies[0]?.id || '';
+
+      renderRubricInputs();
+      bindEvents();
+      renderAll();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp, { once: true });
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
